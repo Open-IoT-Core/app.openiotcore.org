@@ -167,6 +167,38 @@ import Footer from '../components/Footer.astro';
   @media (max-width: 1199px) { .assistant-layout { grid-template-columns:minmax(0,1fr); } .assistant-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .assistant-side .card-technical { margin-bottom:0 !important; } }
   @media (min-width:1200px) { .assistant-page { padding-right:clamp(16px,2vw,32px); padding-left:clamp(16px,2vw,32px); } }
   @media (max-width: 575px) { .assistant-heading { align-items:flex-start; flex-direction:column; } .assistant-messages { padding:14px; min-height:360px; height:52vh; } .assistant-message { max-width:100%; } .assistant-composer-wrap { padding:12px; } .assistant-send { min-width:44px; width:44px; } .assistant-send span { display:none; } .assistant-side { grid-template-columns:minmax(0,1fr); } }
+
+  /* Los mensajes del chat se crean desde JavaScript y necesitan selectores globales en Astro. */
+  :global(.assistant-message) { display:flex; gap:10px; width:100%; max-width:100%; min-width:0; }
+  :global(.assistant-message.user) { align-self:flex-end; flex-direction:row-reverse; }
+  :global(.assistant-avatar) { flex:0 0 30px; width:30px; height:30px; display:grid; place-items:center; border-radius:9px; background:var(--bg-surface); border:1px solid var(--border-hairline); color:#a78bfa; }
+  :global(.assistant-message.user .assistant-avatar) { color:#60a5fa; }
+  :global(.assistant-bubble) { flex:0 1 auto; min-width:0; max-width:100%; padding:12px 15px; border:1px solid var(--border-hairline); border-radius:12px; background:var(--bg-surface); color:var(--text-primary,#e5e7eb); font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+  :global(.assistant-message.assistant .assistant-bubble) { width:calc(100% - 40px); }
+  :global(.assistant-message.user .assistant-bubble) { max-width:min(88%,760px); white-space:pre-wrap; background:rgba(59,130,246,.10); border-color:rgba(59,130,246,.25); }
+  :global(.assistant-sender) { color:#94a3b8; font-size:10px; font-family:monospace; margin-bottom:4px; text-transform:uppercase; letter-spacing:.06em; }
+  :global(.assistant-markdown) { white-space:normal; overflow-wrap:anywhere; }
+  :global(.assistant-markdown > :first-child) { margin-top:0; }
+  :global(.assistant-markdown > :last-child) { margin-bottom:0; }
+  :global(.assistant-markdown p) { margin:0 0 .7rem; }
+  :global(.assistant-markdown h1),:global(.assistant-markdown h2),:global(.assistant-markdown h3),:global(.assistant-markdown h4) { color:#f8fafc; font-weight:600; margin:.9rem 0 .45rem; line-height:1.35; }
+  :global(.assistant-markdown h1) { font-size:1.15rem; } :global(.assistant-markdown h2) { font-size:1.05rem; } :global(.assistant-markdown h3),:global(.assistant-markdown h4) { font-size:.95rem; }
+  :global(.assistant-markdown strong) { color:#f8fafc; font-weight:650; }
+  :global(.assistant-markdown ul),:global(.assistant-markdown ol) { margin:.35rem 0 .8rem; padding-left:1.35rem; }
+  :global(.assistant-markdown li) { margin:.2rem 0; }
+  :global(.assistant-markdown blockquote) { margin:.5rem 0; padding:.45rem .8rem; border-left:3px solid #8b5cf6; color:#cbd5e1; background:rgba(139,92,246,.07); border-radius:0 6px 6px 0; }
+  :global(.assistant-markdown code) { color:#93c5fd; background:#0b1020; border:1px solid var(--border-hairline); border-radius:4px; padding:1px 5px; font-size:.9em; }
+  :global(.assistant-markdown pre) { margin:.5rem 0 .8rem; padding:12px; overflow:auto; border-radius:8px; background:#090c14; border:1px solid var(--border-hairline); }
+  :global(.assistant-markdown pre code) { padding:0; border:0; background:transparent; color:#cbd5e1; }
+  :global(.assistant-markdown .assistant-table-wrap) { max-width:100%; overflow-x:auto; margin:.55rem 0 .85rem; }
+  :global(.assistant-markdown table) { width:100%; border-collapse:collapse; font-size:12px; }
+  :global(.assistant-markdown th),:global(.assistant-markdown td) { padding:7px 9px; text-align:left; border:1px solid var(--border-hairline); }
+  :global(.assistant-markdown th) { background:rgba(148,163,184,.1); color:#f8fafc; font-weight:600; }
+  :global(.assistant-markdown a) { color:#7dd3fc; text-decoration:underline; }
+  :global(.assistant-streaming::after) { content:'▋'; display:inline-block; margin-left:3px; color:#a78bfa; animation:assistant-caret .8s steps(2,start) infinite; }
+  :global(.assistant-typing-dots) { display:inline-block; overflow:hidden; vertical-align:bottom; width:0; animation:assistant-dots 1.2s steps(4,end) infinite; }
+  @keyframes assistant-dots { to { width:1.5em; } }
+
 </style>
 
 <script>
