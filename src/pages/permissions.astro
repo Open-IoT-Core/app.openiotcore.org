@@ -137,6 +137,12 @@ import Footer from '../components/Footer.astro';
 <script>
   const API_URL = import.meta.env.PUBLIC_API_URL || 'https://api.openiotcore.org';
 
+  function escapeHtml(value: any): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char] as string));
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -202,7 +208,7 @@ import Footer from '../components/Footer.astro';
       tbody.innerHTML = perms.map((p: any) => `
         <tr>
           <td class="ps-4 fw-medium text-light">${p.nombre} ${p.apellido}</td>
-          <td class="text-secondary">${p.dispositivo_nombre || p.ubicacion}</td>
+          <td class="text-secondary">${escapeHtml(p.dispositivo_nombre || p.ubicacion)}</td>
           <td class="font-mono text-light" style="font-size: 12.5px;">${p.hora_inicio} - ${p.hora_fin}</td>
           <td><span class="uid-badge font-mono" style="font-size: 11px;">${formatDays(p.dias_semana)}</span></td>
           <td class="font-mono text-muted" style="font-size: 12px;">${new Date(p.fecha_limite).toLocaleDateString()}</td>
