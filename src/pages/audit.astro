@@ -217,7 +217,9 @@ import Footer from '../components/Footer.astro';
 
         realLogs = rawItems.map((item: any, index: number) => {
           const isGranted = item.evento === 'PERMITIDO' || item.evento === 'OFFLINE_PERMITIDO';
-          const personName = item.nombre ? `${item.nombre} ${item.apellido || ''}`.trim() : 'Tarjeta no registrada';
+          const personName = item.nombre
+            ? `${item.nombre} ${item.apellido || ''}`.trim()
+            : (String(item.razon || '').toLowerCase().includes('tarjeta no registrada') ? 'Tarjeta no registrada' : 'Titular no identificado');
           const isOffline = item.evento && item.evento.includes('OFFLINE');
 
           return {
