@@ -202,7 +202,7 @@ import Footer from '../components/Footer.astro';
       tbody.innerHTML = perms.map((p: any) => `
         <tr>
           <td class="ps-4 fw-medium text-light">${p.nombre} ${p.apellido}</td>
-          <td class="text-secondary">${p.ubicacion}</td>
+          <td class="text-secondary">${p.dispositivo_nombre || p.ubicacion}</td>
           <td class="font-mono text-light" style="font-size: 12.5px;">${p.hora_inicio} - ${p.hora_fin}</td>
           <td><span class="uid-badge font-mono" style="font-size: 11px;">${formatDays(p.dias_semana)}</span></td>
           <td class="font-mono text-muted" style="font-size: 12px;">${new Date(p.fecha_limite).toLocaleDateString()}</td>
