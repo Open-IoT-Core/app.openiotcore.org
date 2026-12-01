@@ -65,11 +65,7 @@ import Footer from '../components/Footer.astro';
   const API_URL = import.meta.env.PUBLIC_API_URL || 'https://api.openiotcore.org';
 
   document.addEventListener('DOMContentLoaded', () => {
-    if (localStorage.getItem('token')) {
-      window.location.href = '/dashboard';
-      return;
-    }
-
+    // No redirigir solo por encontrar un token local: el servidor puede haberlo revocado.
     const form = document.getElementById('login-form') as HTMLFormElement;
     const alertContainer = document.getElementById('alert-container') as HTMLDivElement;
     const btnSubmit = document.getElementById('btn-submit') as HTMLButtonElement;
