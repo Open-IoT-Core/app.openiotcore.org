@@ -177,13 +177,13 @@ import Footer from '../components/Footer.astro';
       if (uRes.ok && selectUsr) {
         const users = await uRes.json();
         selectUsr.innerHTML = '<option value="">Selecciona una persona...</option>' +
-          users.map((u: any) => `<option value="${u.id}">${u.nombre} ${u.apellido}</option>`).join('');
+          users.map((u: any) => `<option value="${u.id}">${escapeHtml(u.nombre)} ${escapeHtml(u.apellido)}</option>`).join('');
       }
 
       if (dRes.ok && selectDoor) {
         const doors = await dRes.json();
         selectDoor.innerHTML = '<option value="">Selecciona un dispositivo...</option>' +
-          doors.map((d: any) => `<option value="${d.id}">${d.ubicacion} (${d.zona_piso || 'Entrada'})</option>`).join('');
+          doors.map((d: any) => `<option value="${d.id}">${escapeHtml(d.nombre || d.ubicacion)} (${escapeHtml(d.zona_piso || 'Entrada')})</option>`).join('');
       }
     } catch (e) {}
   }
@@ -207,7 +207,7 @@ import Footer from '../components/Footer.astro';
 
       tbody.innerHTML = perms.map((p: any) => `
         <tr>
-          <td class="ps-4 fw-medium text-light">${p.nombre} ${p.apellido}</td>
+          <td class="ps-4 fw-medium text-light">${escapeHtml(p.nombre)} ${escapeHtml(p.apellido)}</td>
           <td class="text-secondary">${escapeHtml(p.dispositivo_nombre || p.ubicacion)}</td>
           <td class="font-mono text-light" style="font-size: 12.5px;">${p.hora_inicio} - ${p.hora_fin}</td>
           <td><span class="uid-badge font-mono" style="font-size: 11px;">${formatDays(p.dias_semana)}</span></td>
