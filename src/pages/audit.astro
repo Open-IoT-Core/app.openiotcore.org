@@ -314,7 +314,7 @@ import Footer from '../components/Footer.astro';
           <td><span class="text-light fw-medium">${escapeHtml(log.puerta)}</span></td>
           <td>
             <div class="d-flex flex-column">
-              <span class="text-light fw-medium">${log.persona}</span>
+              <span class="text-light fw-medium">${escapeHtml(log.persona)}</span>
               <span class="uid-badge font-mono mt-1" style="font-size: 11px;">UID: ${log.tarjetaUid}</span>
             </div>
           </td>
@@ -378,7 +378,7 @@ import Footer from '../components/Footer.astro';
         <div class="col-6">
           <label class="text-secondary small font-mono d-block mb-1" style="font-size: 11px;">CREDENCIAL DETECTADA</label>
           <div class="font-mono text-light small">UID: ${log.tarjetaUid}</div>
-          <span class="text-secondary small">${log.persona}</span>
+          <span class="text-secondary small">${escapeHtml(log.persona)}</span>
         </div>
       </div>
 
