@@ -218,7 +218,7 @@ import Footer from '../components/Footer.astro';
             id: `LOG-${item.id || index + 100}`,
             fecha: item.timestamp ? new Date(item.timestamp).toLocaleString('es-PE') : '--',
             timestampRaw: item.timestamp || '',
-            puerta: item.ubicacion || item.dispositivo_id || 'Puerta Principal',
+            puerta: item.dispositivo_nombre || item.ubicacion || item.dispositivo_id || 'Puerta Principal',
             tarjetaUid: item.uid_leido || 'NO_UID',
             persona: personName,
             area: item.departamento || 'General',
