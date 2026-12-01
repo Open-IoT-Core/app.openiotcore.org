@@ -117,18 +117,41 @@ import Footer from '../components/Footer.astro';
 </Layout>
 
 <style>
-  .assistant-page { max-width: 1440px; }
+  .assistant-page { box-sizing:border-box; width:100%; max-width:1440px; min-width:0; margin-inline:auto; }
   .assistant-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; }
   .assistant-mark { width:30px; height:30px; display:grid; place-items:center; border-radius:9px; color:#a78bfa; background:rgba(139,92,246,.12); border:1px solid rgba(139,92,246,.25); }
-  .assistant-layout { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:18px; align-items:start; }
+  .assistant-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,300px); gap:18px; align-items:start; width:100%; min-width:0; }
+  .assistant-chat-card, .assistant-side { min-width:0; width:100%; max-width:100%; }
   .assistant-chat-card { min-width:0; }
   .assistant-status-dot { width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 10px rgba(52,211,153,.45); }
-  .assistant-messages { height: min(58vh, 620px); min-height:380px; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:16px; }
-  .assistant-message { display:flex; gap:10px; max-width:90%; }
+  .assistant-messages { box-sizing:border-box; width:100%; max-width:100%; height:min(58vh,620px); min-height:380px; overflow-y:auto; overflow-x:hidden; padding:22px; display:flex; flex-direction:column; gap:16px; }
+  .assistant-message { display:flex; gap:10px; width:100%; max-width:100%; min-width:0; }
   .assistant-message.user { align-self:flex-end; flex-direction:row-reverse; }
   .assistant-avatar { flex:0 0 30px; width:30px; height:30px; display:grid; place-items:center; border-radius:9px; background:var(--bg-surface); border:1px solid var(--border-hairline); color:#a78bfa; }
   .assistant-message.user .assistant-avatar { color:#60a5fa; }
-  .assistant-bubble { min-width:0; padding:11px 14px; border:1px solid var(--border-hairline); border-radius:12px; background:var(--bg-surface); color:var(--text-primary, #e5e7eb); font-size:13px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .assistant-bubble { flex:0 1 auto; min-width:0; max-width:100%; padding:12px 15px; border:1px solid var(--border-hairline); border-radius:12px; background:var(--bg-surface); color:var(--text-primary, #e5e7eb); font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+  .assistant-message.assistant .assistant-bubble { width:calc(100% - 40px); }
+  .assistant-message.user .assistant-bubble { max-width:min(88%,760px); white-space:pre-wrap; }
+  .assistant-markdown { white-space:normal; }
+  .assistant-markdown > :first-child { margin-top:0; }
+  .assistant-markdown > :last-child { margin-bottom:0; }
+  .assistant-markdown p { margin:0 0 .7rem; }
+  .assistant-markdown h1,.assistant-markdown h2,.assistant-markdown h3,.assistant-markdown h4 { color:#f8fafc; font-weight:600; margin:.9rem 0 .45rem; line-height:1.35; }
+  .assistant-markdown h1 { font-size:1.15rem; } .assistant-markdown h2 { font-size:1.05rem; } .assistant-markdown h3,.assistant-markdown h4 { font-size:.95rem; }
+  .assistant-markdown strong { color:#f8fafc; font-weight:650; }
+  .assistant-markdown ul,.assistant-markdown ol { margin:.35rem 0 .8rem; padding-left:1.35rem; }
+  .assistant-markdown li { margin:.2rem 0; }
+  .assistant-markdown blockquote { margin:.5rem 0; padding:.45rem .8rem; border-left:3px solid #8b5cf6; color:#cbd5e1; background:rgba(139,92,246,.07); border-radius:0 6px 6px 0; }
+  .assistant-markdown code { color:#93c5fd; background:#0b1020; border:1px solid var(--border-hairline); border-radius:4px; padding:1px 5px; font-size:.9em; }
+  .assistant-markdown pre { margin:.5rem 0 .8rem; padding:12px; overflow:auto; border-radius:8px; background:#090c14; border:1px solid var(--border-hairline); }
+  .assistant-markdown pre code { padding:0; border:0; background:transparent; color:#cbd5e1; }
+  .assistant-markdown .assistant-table-wrap { max-width:100%; overflow-x:auto; margin:.55rem 0 .85rem; }
+  .assistant-markdown table { width:100%; border-collapse:collapse; font-size:12px; }
+  .assistant-markdown th,.assistant-markdown td { padding:7px 9px; text-align:left; border:1px solid var(--border-hairline); }
+  .assistant-markdown th { background:rgba(148,163,184,.1); color:#f8fafc; font-weight:600; }
+  .assistant-markdown a { color:#7dd3fc; text-decoration:underline; }
+  .assistant-streaming::after { content:'▋'; display:inline-block; margin-left:3px; color:#a78bfa; animation:assistant-caret .8s steps(2,start) infinite; }
+  @keyframes assistant-caret { to { visibility:hidden; } }
   .assistant-message.user .assistant-bubble { background:rgba(59,130,246,.10); border-color:rgba(59,130,246,.25); }
   .assistant-sender { color:#94a3b8; font-size:10px; font-family:monospace; margin-bottom:4px; text-transform:uppercase; letter-spacing:.06em; }
   .assistant-composer-wrap { border-top:1px solid var(--border-hairline); padding:14px 18px 16px; }
@@ -141,8 +164,9 @@ import Footer from '../components/Footer.astro';
   .assistant-prompt:hover { border-color:rgba(139,92,246,.5); background:rgba(139,92,246,.06); }
   .assistant-info-row { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--border-hairline); color:#94a3b8; font-size:11.5px; }
   .assistant-info-row strong { color:#e2e8f0; font-weight:500; text-align:right; }
-  @media (max-width: 991px) { .assistant-layout { grid-template-columns:1fr; } .assistant-side { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .assistant-side .card-technical { margin-bottom:0 !important; } }
-  @media (max-width: 575px) { .assistant-heading { align-items:flex-start; flex-direction:column; } .assistant-messages { padding:14px; min-height:360px; height:52vh; } .assistant-message { max-width:100%; } .assistant-composer-wrap { padding:12px; } .assistant-send { min-width:44px; width:44px; } .assistant-send span { display:none; } .assistant-side { grid-template-columns:1fr; } }
+  @media (max-width: 1199px) { .assistant-layout { grid-template-columns:minmax(0,1fr); } .assistant-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .assistant-side .card-technical { margin-bottom:0 !important; } }
+  @media (min-width:1200px) { .assistant-page { padding-right:clamp(16px,2vw,32px); padding-left:clamp(16px,2vw,32px); } }
+  @media (max-width: 575px) { .assistant-heading { align-items:flex-start; flex-direction:column; } .assistant-messages { padding:14px; min-height:360px; height:52vh; } .assistant-message { max-width:100%; } .assistant-composer-wrap { padding:12px; } .assistant-send { min-width:44px; width:44px; } .assistant-send span { display:none; } .assistant-side { grid-template-columns:minmax(0,1fr); } }
 </style>
 
 <script>
@@ -184,9 +208,136 @@ import Footer from '../components/Footer.astro';
     document.getElementById('btn-clear-chat')?.addEventListener('click', clearChat);
   });
 
-  function appendMessage(role: 'user' | 'assistant', content: string) {
+  function escapeHtml(value: string): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char] as string));
+  }
+
+  function inlineMarkdown(value: string): string {
+    let result = escapeHtml(value);
+    result = result.replace(/\x60([^\x60]+)\x60/g, '<code>$1</code>');
+    result = result.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    result = result.replace(/~~(.+?)~~/g, '<del>$1</del>');
+    result = result.replace(/(^|[^\*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+    result = result.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    return result;
+  }
+
+  function splitTableRow(line: string): string[] {
+    return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+  }
+
+  function renderMarkdown(markdown: string): string {
+    const lines = String(markdown ?? '').replace(/\r/g, '').split('\n');
+    const html: string[] = [];
+    let paragraph: string[] = [];
+    let listType: 'ul' | 'ol' | null = null;
+    const fence = String.fromCharCode(96).repeat(3);
+
+    const flushParagraph = () => {
+      if (paragraph.length) {
+        html.push('<p>' + paragraph.map(inlineMarkdown).join('<br>') + '</p>');
+        paragraph = [];
+      }
+    };
+    const closeList = () => {
+      if (listType) {
+        html.push('</' + listType + '>');
+        listType = null;
+      }
+    };
+    const flushBlocks = () => {
+      flushParagraph();
+      closeList();
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+        flushBlocks();
+        continue;
+      }
+
+      if (trimmed.startsWith(fence)) {
+        flushBlocks();
+        const codeLines: string[] = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith(fence)) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        html.push('<pre><code>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (heading) {
+        flushBlocks();
+        const level = heading[1].length;
+        html.push('<h' + level + '>' + inlineMarkdown(heading[2]) + '</h' + level + '>');
+        continue;
+      }
+
+      if (/^(\*\s*){3,}$|^(-\s*){3,}$|^_{3,}$/.test(trimmed)) {
+        flushBlocks();
+        html.push('<hr>');
+        continue;
+      }
+
+      const isTableSeparator = i + 1 < lines.length &&
+        /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(lines[i + 1].trim());
+      if (trimmed.includes('|') && isTableSeparator) {
+        flushBlocks();
+        const headers = splitTableRow(line);
+        i += 2;
+        const rows: string[][] = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+          rows.push(splitTableRow(lines[i]));
+          i++;
+        }
+        i--;
+        const headerHtml = headers.map(cell => '<th>' + inlineMarkdown(cell) + '</th>').join('');
+        const rowHtml = rows.map(row => '<tr>' + headers.map((_, index) =>
+          '<td>' + inlineMarkdown(row[index] || '') + '</td>'
+        ).join('') + '</tr>').join('');
+        html.push('<div class="assistant-table-wrap"><table><thead><tr>' + headerHtml + '</tr></thead><tbody>' + rowHtml + '</tbody></table></div>');
+        continue;
+      }
+
+      if (trimmed.startsWith('>')) {
+        flushBlocks();
+        html.push('<blockquote>' + inlineMarkdown(trimmed.replace(/^>\s?/, '')) + '</blockquote>');
+        continue;
+      }
+
+      const unordered = trimmed.match(/^[-*]\s+(.+)$/);
+      const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+      if (unordered || ordered) {
+        flushParagraph();
+        const nextType = unordered ? 'ul' : 'ol';
+        if (listType !== nextType) {
+          closeList();
+          listType = nextType;
+          html.push('<' + listType + '>');
+        }
+        html.push('<li>' + inlineMarkdown((unordered || ordered)![1]) + '</li>');
+        continue;
+      }
+
+      closeList();
+      paragraph.push(trimmed);
+    }
+
+    flushBlocks();
+    return html.join('');
+  }
+
+  function appendMessage(role: 'user' | 'assistant', content: string): HTMLElement | null {
     const list = document.getElementById('assistant-messages');
-    if (!list) return;
+    if (!list) return null;
 
     const item = document.createElement('div');
     item.className = 'assistant-message ' + role;
@@ -205,12 +356,18 @@ import Footer from '../components/Footer.astro';
     sender.textContent = role === 'assistant' ? 'OpenIoTCore' : 'Tú';
 
     const text = document.createElement('div');
-    text.textContent = content;
+    if (role === 'assistant') {
+      text.className = 'assistant-markdown';
+      text.innerHTML = renderMarkdown(content);
+    } else {
+      text.textContent = content;
+    }
 
     bubble.append(sender, text);
     item.append(avatar, bubble);
     list.appendChild(item);
     list.scrollTop = list.scrollHeight;
+    return text;
   }
 
   function showTyping() {
@@ -224,10 +381,48 @@ import Footer from '../components/Footer.astro';
     avatar.innerHTML = '<i class="bi bi-stars"></i>';
     const bubble = document.createElement('div');
     bubble.className = 'assistant-bubble text-secondary';
-    bubble.textContent = 'Estoy revisando la actividad de tus cerraduras...';
+    bubble.innerHTML = 'Estoy consultando tus cerraduras<span class="assistant-typing-dots">...</span>';
     item.append(avatar, bubble);
     list.appendChild(item);
     list.scrollTop = list.scrollHeight;
+  }
+
+  function updateStreamedAnswer(target: HTMLElement, content: string, streaming: boolean) {
+    target.innerHTML = renderMarkdown(content);
+    target.classList.toggle('assistant-streaming', streaming);
+    const list = document.getElementById('assistant-messages');
+    if (list) list.scrollTop = list.scrollHeight;
+  }
+
+  async function readAssistantStream(response: Response, onToken: (token: string) => void): Promise<void> {
+    if (!response.body) throw new Error('El navegador no pudo leer la respuesta en streaming.');
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    const processEvent = (rawEvent: string) => {
+      let eventName = 'message';
+      const dataLines: string[] = [];
+      for (const line of rawEvent.split(/\r?\n/)) {
+        if (line.startsWith('event:')) eventName = line.slice(6).trim();
+        else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+      }
+      if (!dataLines.length) return;
+      const payload = JSON.parse(dataLines.join('\n'));
+      if (eventName === 'token' && typeof payload.content === 'string') onToken(payload.content);
+      if (eventName === 'error') throw new Error(payload.error || 'La IA tuvo un problema al generar la respuesta.');
+    };
+
+    while (true) {
+      const chunk = await reader.read();
+      buffer += decoder.decode(chunk.value || new Uint8Array(), { stream: !chunk.done });
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || '';
+      for (const event of events) processEvent(event);
+      if (chunk.done) break;
+    }
+
+    if (buffer.trim()) processEvent(buffer);
   }
 
   async function sendQuestion() {
@@ -252,6 +447,9 @@ import Footer from '../components/Footer.astro';
     button.disabled = true;
     showTyping();
 
+    let answer = '';
+    let answerNode: HTMLElement | null = null;
+
     try {
       const response = await fetch(API_URL + '/api/v1/assistant/chat', {
         method: 'POST',
@@ -262,16 +460,43 @@ import Footer from '../components/Footer.astro';
         body: JSON.stringify({ message: question, history }),
       });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'No se pudo completar la consulta.');
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok) {
+        let errorMessage = 'No se pudo completar la consulta.';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {}
+        throw new Error(errorMessage);
+      }
 
-      const answer = String(data.answer || 'No recibí una respuesta del asistente.');
+      // Cuando no hay cerraduras propias, la API devuelve un JSON informativo.
+      if (contentType.includes('application/json')) {
+        const data = await response.json();
+        answer = String(data.answer || 'No recibí una respuesta del asistente.');
+        document.getElementById('assistant-typing')?.remove();
+        appendMessage('assistant', answer);
+      } else {
+        await readAssistantStream(response, (tokenPart) => {
+          if (!answerNode) {
+            document.getElementById('assistant-typing')?.remove();
+            answerNode = appendMessage('assistant', '');
+          }
+          answer += tokenPart;
+          if (answerNode) updateStreamedAnswer(answerNode, answer, true);
+        });
+
+        document.getElementById('assistant-typing')?.remove();
+        if (answerNode) updateStreamedAnswer(answerNode, answer, false);
+        if (!answer.trim()) answer = 'No recibí contenido del asistente.';
+        if (!answerNode) appendMessage('assistant', answer);
+      }
+
       chatHistory.push({ role: 'assistant', content: answer });
-      appendMessage('assistant', answer);
     } catch (error: any) {
+      document.getElementById('assistant-typing')?.remove();
       appendMessage('assistant', error?.message || 'Ocurrió un error al consultar el asistente.');
     } finally {
-      document.getElementById('assistant-typing')?.remove();
       isSending = false;
       input.disabled = false;
       button.disabled = false;
@@ -284,6 +509,6 @@ import Footer from '../components/Footer.astro';
     chatHistory = [];
     const list = document.getElementById('assistant-messages');
     if (!list) return;
-    list.innerHTML = '<div class="assistant-message assistant"><div class="assistant-avatar"><i class="bi bi-stars"></i></div><div class="assistant-bubble"><div class="assistant-sender">OpenIoTCore</div><div>Conversación nueva. Pregúntame por los accesos y horarios de tus cerraduras.</div></div></div>';
+    list.innerHTML = '<div class="assistant-message assistant"><div class="assistant-avatar"><i class="bi bi-stars"></i></div><div class="assistant-bubble"><div class="assistant-sender">OpenIoTCore</div><div class="assistant-markdown">Conversación nueva. Pregúntame por los accesos y horarios de tus cerraduras.</div></div></div>';
   }
 </script>
