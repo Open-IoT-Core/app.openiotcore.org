@@ -145,6 +145,12 @@ import Footer from '../components/Footer.astro';
 <script>
   const API_URL = import.meta.env.PUBLIC_API_URL || 'https://api.openiotcore.org';
 
+  function escapeHtml(value: any): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char] as string));
+  }
+
   interface AuditLogItem {
     id: string;
     fecha: string;
@@ -193,7 +199,7 @@ import Footer from '../components/Footer.astro';
       if (res.ok) {
         const devices = await res.json();
         selectDoor.innerHTML = '<option value="ALL">Todas las puertas</option>' +
-          devices.map((d: any) => `<option value="${d.nombre || d.ubicacion}">${d.nombre || d.ubicacion}</option>`).join('');
+          devices.map((d: any) => `<option value="${escapeHtml(d.nombre || d.ubicacion)}">${escapeHtml(d.nombre || d.ubicacion)}</option>`).join('');
       }
     } catch (e) {}
   }
