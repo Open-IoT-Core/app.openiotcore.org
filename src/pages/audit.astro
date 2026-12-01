@@ -193,7 +193,7 @@ import Footer from '../components/Footer.astro';
       if (res.ok) {
         const devices = await res.json();
         selectDoor.innerHTML = '<option value="ALL">Todas las puertas</option>' +
-          devices.map((d: any) => `<option value="${d.ubicacion}">${d.ubicacion}</option>`).join('');
+          devices.map((d: any) => `<option value="${d.nombre || d.ubicacion}">${d.nombre || d.ubicacion}</option>`).join('');
       }
     } catch (e) {}
   }
