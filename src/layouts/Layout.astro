@@ -25,7 +25,7 @@ const { title = "OpenIoTCore · Control de Acceso Físico" } = Astro.props;
         let redirecting = false;
 
         function normalizedPath() {
-          const path = window.location.pathname.replace(/\\/+$/, '');
+          const path = window.location.pathname.replace(/\/+$/, '');
           return path || '/';
         }
 
