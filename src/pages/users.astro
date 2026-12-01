@@ -185,6 +185,12 @@ import Footer from "../components/Footer.astro";
 
 <script>
   const API_URL = import.meta.env.PUBLIC_API_URL || "https://api.openiotcore.org";
+  function escapeHtml(value: any): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char] as string));
+  }
+
   let isListening = false;
   let webSocketInstance: WebSocket | null = null;
 
@@ -344,7 +350,7 @@ import Footer from "../components/Footer.astro";
           devices
             .map(
               (d: any) =>
-                `<option value="${d.id}">${d.nombre || d.ubicacion} (${d.id.substring(0, 8)})</option>`,
+                `<option value="${d.id}">${escapeHtml(d.nombre || d.ubicacion)} (${escapeHtml(d.id.substring(0, 8))})</option>`,
             )
             .join("");
       }
