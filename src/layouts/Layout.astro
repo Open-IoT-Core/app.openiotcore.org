@@ -24,8 +24,13 @@ const { title = "OpenIoTCore · Control de Acceso Físico" } = Astro.props;
         let expiryTimer = null;
         let redirecting = false;
 
+        function normalizedPath() {
+          const path = window.location.pathname.replace(/\\/+$/, '');
+          return path || '/';
+        }
+
         function isPublicPage() {
-          return PUBLIC_PATHS.has(window.location.pathname);
+          return PUBLIC_PATHS.has(normalizedPath());
         }
 
         function clearSession() {
@@ -36,7 +41,7 @@ const { title = "OpenIoTCore · Control de Acceso Físico" } = Astro.props;
         function goToLogin(expired) {
           if (redirecting) return;
 
-          if (window.location.pathname === '/login') {
+          if (normalizedPath() === '/login') {
             if (expired && new URLSearchParams(window.location.search).get('expired') !== '1') {
               redirecting = true;
               window.location.replace('/login?expired=1');
