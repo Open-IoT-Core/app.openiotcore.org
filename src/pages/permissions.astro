@@ -84,7 +84,7 @@ import Footer from '../components/Footer.astro';
           <div class="col-md-4">
             <label class="form-label text-secondary small fw-medium mb-1">Hora final</label>
             <input type="time" class="form-control form-control-dark font-mono" id="hora-fin" value="18:00" required />
-            <div class="text-muted mt-1" style="font-size:11px;">Si la hora final es menor que la inicial, la regla continúa al día siguiente.</div>
+            <div class="text-muted mt-1" style="font-size:11px;">Si la hora final es menor que la inicial, la regla continúa al día siguiente. Zona horaria: Lima.</div>
           </div>
           <div class="col-md-4">
             <label class="form-label text-secondary small fw-medium mb-1">Fecha límite de vigencia</label>
@@ -210,7 +210,10 @@ import Footer from '../components/Footer.astro';
         <tr>
           <td class="ps-4 fw-medium text-light">${escapeHtml(p.nombre)} ${escapeHtml(p.apellido)}</td>
           <td class="text-secondary">${escapeHtml(p.dispositivo_nombre || p.ubicacion)}</td>
-          <td class="font-mono text-light" style="font-size: 12.5px;">${p.hora_inicio} - ${p.hora_fin}</td>
+          <td class="font-mono text-light" style="font-size: 12.5px;">
+            ${p.hora_inicio} - ${p.hora_fin}
+            ${String(p.hora_fin) < String(p.hora_inicio) ? '<span class="uid-badge ms-1" style="font-size:10px;">Día siguiente</span>' : ''}
+          </td>
           <td><span class="uid-badge font-mono" style="font-size: 11px;">${formatDays(p.dias_semana)}</span></td>
           <td class="font-mono text-muted" style="font-size: 12px;">${new Date(p.fecha_limite).toLocaleDateString()}</td>
           <td>
