@@ -217,7 +217,7 @@ import Footer from '../components/Footer.astro';
 
     tbody.innerHTML = activityList.map((item: any) => {
       const hora = item.timestamp ? new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--:--:--';
-      const puerta = item.ubicacion || 'Puerta Principal';
+      const puerta = item.dispositivo_nombre || item.ubicacion || 'Puerta Principal';
       const persona = item.nombre 
         ? `<span class="text-light fw-medium">${item.nombre} ${item.apellido || ''}</span>` 
         : `<span class="uid-badge"><span class="text-muted">UID:</span> ${item.uid_leido}</span>`;
