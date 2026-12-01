@@ -282,10 +282,10 @@ import Footer from '../components/Footer.astro';
             <div class="card-technical p-4 h-100 d-flex flex-column justify-content-between">
               <div>
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                  <h6 class="fw-semibold text-light mb-0" style="font-size: 15px;">${lock.ubicacion || 'Punto de Acceso'}</h6>
+                  <h6 class="fw-semibold text-light mb-0" style="font-size: 15px;">${escapeHtml(lock.nombre || lock.ubicacion || 'Punto de Acceso')}</h6>
                   ${tagStatus}
                 </div>
-                <div class="text-secondary small mb-3" style="font-size: 12.5px;">${lock.zona_piso || 'Acceso Principal'}</div>
+                <div class="text-secondary small mb-3" style="font-size: 12.5px;">${escapeHtml(lock.zona_piso || lock.ubicacion || 'Acceso Principal')}</div>
                 
                 <div class="d-flex align-items-center gap-2 mb-3">
                   <span class="text-muted small font-mono" style="font-size: 11.5px;">IP:</span>
@@ -348,29 +348,65 @@ import Footer from '../components/Footer.astro';
     }
   }
 
+  function escapeHtml(value: any): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char] as string));
+  }
+
+  function showClaimMessage(kind: 'success' | 'error', message: string) {
+    const alertEl = document.getElementById('modal-alert');
+    if (!alertEl) return;
+    const element = document.createElement('div');
+    element.className = kind === 'success'
+      ? 'status-pill status-granted w-100 py-2 justify-content-center mb-3'
+      : 'status-pill status-denied w-100 py-2 justify-content-center mb-3';
+    element.textContent = message;
+    alertEl.replaceChildren(element);
+  }
+
   function setupClaimForm() {
     const form = document.getElementById('form-claim-code') as HTMLFormElement;
-    const alertEl = document.getElementById('modal-alert') as HTMLDivElement;
+    const submitBtn = document.getElementById('btn-claim-submit') as HTMLButtonElement;
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      alertEl.innerHTML = '';
-      const code = (document.getElementById('pairing-code-input') as HTMLInputElement).value.trim();
+      const codeInput = document.getElementById('pairing-code-input') as HTMLInputElement;
+      const nameInput = document.getElementById('door-name-input') as HTMLInputElement;
+      const code = codeInput.value.trim().toUpperCase();
+      const nombre = nameInput.value.trim();
       const token = localStorage.getItem('token');
+
+      if (!token) {
+        showClaimMessage('error', 'Tu sesión expiró. Inicia sesión nuevamente.');
+        return;
+      }
+      if (nombre.length < 2 || nombre.length > 100) {
+        showClaimMessage('error', 'El nombre debe tener entre 2 y 100 caracteres.');
+        nameInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.dataset.originalText = submitBtn.textContent || 'Vincular puerta';
+      submitBtn.textContent = 'Vinculando...';
 
       try {
         const res = await fetch(`${API_URL}/api/v1/devices/claim-by-code`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ pairing_code: code })
+          body: JSON.stringify({ pairing_code: code, nombre })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Código inválido o expirado');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'No se pudo vincular la puerta');
 
-        alertEl.innerHTML = `<div class="status-pill status-granted w-100 py-2 justify-content-center mb-3">Dispositivo vinculado correctamente</div>`;
-        setTimeout(() => window.location.reload(), 1000);
+        showClaimMessage('success', `Puerta "${nombre}" vinculada correctamente.`);
+        setTimeout(() => window.location.reload(), 1200);
       } catch (err: any) {
-        alertEl.innerHTML = `<div class="status-pill status-denied w-100 py-2 justify-content-center mb-3">${err.message}</div>`;
+        showClaimMessage('error', err.message || 'Error de comunicación con el servidor.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitBtn.dataset.originalText || 'Vincular dispositivo a la consola';
       }
     });
   }
