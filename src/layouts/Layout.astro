@@ -34,7 +34,16 @@ const { title = "OpenIoTCore · Control de Acceso Físico" } = Astro.props;
         }
 
         function goToLogin(expired) {
-          if (redirecting || window.location.pathname === '/login') return;
+          if (redirecting) return;
+
+          if (window.location.pathname === '/login') {
+            if (expired && new URLSearchParams(window.location.search).get('expired') !== '1') {
+              redirecting = true;
+              window.location.replace('/login?expired=1');
+            }
+            return;
+          }
+
           redirecting = true;
           const destination = expired ? '/login?expired=1' : '/login';
           window.location.replace(destination);
