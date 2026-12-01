@@ -344,7 +344,7 @@ import Footer from "../components/Footer.astro";
           devices
             .map(
               (d: any) =>
-                `<option value="${d.id}">${d.ubicacion} (${d.id.substring(0, 8)})</option>`,
+                `<option value="${d.id}">${d.nombre || d.ubicacion} (${d.id.substring(0, 8)})</option>`,
             )
             .join("");
       }
