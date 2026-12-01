@@ -431,6 +431,7 @@ import Footer from '../components/Footer.astro';
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let completed = false;
 
     const processEvent = (rawEvent: string) => {
       let eventName = 'message';
@@ -442,6 +443,7 @@ import Footer from '../components/Footer.astro';
       if (!dataLines.length) return;
       const payload = JSON.parse(dataLines.join('\n'));
       if (eventName === 'token' && typeof payload.content === 'string') onToken(payload.content);
+      if (eventName === 'done') completed = true;
       if (eventName === 'error') throw new Error(payload.error || 'La IA tuvo un problema al generar la respuesta.');
     };
 
@@ -455,6 +457,7 @@ import Footer from '../components/Footer.astro';
     }
 
     if (buffer.trim()) processEvent(buffer);
+    if (!completed) throw new Error('La conexión se interrumpió antes de terminar la respuesta.');
   }
 
   async function sendQuestion() {
