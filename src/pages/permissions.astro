@@ -84,6 +84,7 @@ import Footer from '../components/Footer.astro';
           <div class="col-md-4">
             <label class="form-label text-secondary small fw-medium mb-1">Hora final</label>
             <input type="time" class="form-control form-control-dark font-mono" id="hora-fin" value="18:00" required />
+            <div class="text-muted mt-1" style="font-size:11px;">Si la hora final es menor que la inicial, la regla continúa al día siguiente.</div>
           </div>
           <div class="col-md-4">
             <label class="form-label text-secondary small fw-medium mb-1">Fecha límite de vigencia</label>
@@ -277,13 +278,18 @@ import Footer from '../components/Footer.astro';
       const hFinVal = (document.getElementById('hora-fin') as HTMLInputElement).value.trim();
       const fLimVal = (document.getElementById('fecha-limite') as HTMLInputElement).value.trim();
 
+      if (!hIniVal || !hFinVal || hIniVal === hFinVal) {
+        alertEl.innerHTML = `<div class="status-pill status-denied w-100 py-2 justify-content-center mb-3">Elige horas distintas para el inicio y el fin.</div>`;
+        return;
+      }
+
       const payload = {
         usuario_id: (document.getElementById('select-persona') as HTMLSelectElement).value,
         dispositivo_id: (document.getElementById('select-puerta') as HTMLSelectElement).value,
         hora_inicio: hIniVal ? (hIniVal.split(':').length === 2 ? `${hIniVal}:00` : hIniVal) : '08:00:00',
         hora_fin: hFinVal ? (hFinVal.split(':').length === 2 ? `${hFinVal}:00` : hFinVal) : '18:00:00',
         dias_semana: selectedDays,
-        fecha_limite: fLimVal ? `${fLimVal}T23:59:59Z` : new Date(Date.now() + 365*24*60*60*1000).toISOString()
+        fecha_limite: fLimVal ? `${fLimVal}T23:59:59-05:00` : new Date(Date.now() + 365*24*60*60*1000).toISOString()
       };
 
       try {
