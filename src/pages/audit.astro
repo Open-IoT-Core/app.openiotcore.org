@@ -309,7 +309,7 @@ import Footer from '../components/Footer.astro';
       return `
         <tr>
           <td class="ps-4 font-mono text-secondary" style="font-size: 12.5px;">${log.fecha}</td>
-          <td><span class="text-light fw-medium">${log.puerta}</span></td>
+          <td><span class="text-light fw-medium">${escapeHtml(log.puerta)}</span></td>
           <td>
             <div class="d-flex flex-column">
               <span class="text-light fw-medium">${log.persona}</span>
@@ -370,7 +370,7 @@ import Footer from '../components/Footer.astro';
       <div class="row g-3 mb-3">
         <div class="col-6">
           <label class="text-secondary small font-mono d-block mb-1" style="font-size: 11px;">DISPOSITIVO RECEPTOR</label>
-          <div class="text-light fw-medium small">${log.puerta}</div>
+          <div class="text-light fw-medium small">${escapeHtml(log.puerta)}</div>
           <span class="text-muted font-mono" style="font-size: 11px;">IP: ${log.ip}</span>
         </div>
         <div class="col-6">
