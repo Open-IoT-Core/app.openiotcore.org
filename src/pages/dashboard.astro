@@ -127,10 +127,15 @@ import Footer from '../components/Footer.astro';
             <div class="oled-container w-100">
               <span id="oled-preview-text" style="font-size: 20px; font-weight: 600;">----  ----</span>
             </div>
-            <div class="text-muted small mt-2" style="font-size: 11.5px;">El nodo genera un código temporal de 8 caracteres al iniciar o pulsar reset.</div>
+            <div class="text-muted small mt-2" style="font-size: 11.5px;">El código es temporal y se genera automáticamente en la puerta. Después podrás identificarla con un nombre.</div>
           </div>
 
           <form id="form-claim-code">
+            <div class="mb-3">
+              <label class="form-label text-secondary small fw-medium mb-1" for="door-name-input">Nombre de la puerta</label>
+              <input type="text" class="form-control form-control-dark" id="door-name-input" placeholder="Ej. Puerta principal" minlength="2" maxlength="100" required />
+              <div class="text-muted small mt-1" style="font-size: 11.5px;">Este nombre aparecerá en el panel, auditoría y reglas de acceso.</div>
+            </div>
             <div class="mb-3">
               <label class="form-label text-secondary small fw-medium mb-1">Código de emparejamiento</label>
               <input 
