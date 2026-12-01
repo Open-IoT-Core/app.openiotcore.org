@@ -74,6 +74,14 @@ import Footer from '../components/Footer.astro';
     const alertContainer = document.getElementById('alert-container') as HTMLDivElement;
     const btnSubmit = document.getElementById('btn-submit') as HTMLButtonElement;
 
+    if (new URLSearchParams(window.location.search).get('expired') === '1') {
+      alertContainer.innerHTML = `
+        <div class="status-pill status-denied w-100 py-2 justify-content-center mb-3">
+          Tu sesión expiró. Inicia sesión nuevamente para continuar.
+        </div>
+      `;
+    }
+
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       alertContainer.innerHTML = '';
