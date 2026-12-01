@@ -76,10 +76,7 @@ const { title = "OpenIoTCore · Control de Acceso Físico" } = Astro.props;
           }
 
           const remaining = expiresAt - Date.now();
-          expiryTimer = window.setTimeout(() => {
-            clearSession();
-            goToLogin(true);
-          }, Math.min(remaining + 100, 2147483000));
+          expiryTimer = window.setTimeout(checkSession, Math.min(remaining + 100, 2147483000));
         }
 
         checkSession();
